@@ -1,0 +1,18 @@
+{
+  "name": "truetext-pdf",
+  "version": "1.0.0",
+  "description": "Figma plugin: export selected frames as a single PDF with real selectable text",
+  "scripts": {
+    "build": "node esbuild.config.js",
+    "watch": "node esbuild.config.js --watch"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.99.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

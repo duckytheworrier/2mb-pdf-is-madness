@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrueText PDF</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font: 12px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 12px;
+      background: #fff;
+      color: #333;
+    }
+    #run {
+      width: 100%;
+      padding: 8px 12px;
+      background: #18a0fb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #run:hover { background: #0d8de3; }
+    #run:disabled { background: #aaa; cursor: not-allowed; }
+    #scale-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    #scale-row label { flex: 1; color: #555; }
+    #scale {
+      padding: 3px 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    #status {
+      margin-top: 8px;
+      min-height: 18px;
+      color: #555;
+      word-break: break-word;
+    }
+    #status.error { color: #d93025; }
+  </style>
+</head>
+<body>
+  <div id="scale-row">
+    <label for="scale">Background scale</label>
+    <select id="scale">
+      <option value="1">1x</option>
+      <option value="2" selected>2x</option>
+      <option value="3">3x</option>
+    </select>
+  </div>
+  <button id="run">Export selected frames to PDF</button>
+  <div id="status"></div>
+</body>
+<!-- UI_SCRIPT -->
+</html>
