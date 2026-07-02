@@ -22,7 +22,7 @@ async function build() {
     outfile: "dist/ui.bundle.js",
     format: "iife",
     target: "es2017",
-    loader: { ".woff": "binary", ".ttf": "binary" },
+    loader: { ".woff": "binary", ".ttf": "binary", ".otf": "binary" },
   });
 
   const uiJs = fs.readFileSync("dist/ui.bundle.js", "utf8");
@@ -48,7 +48,7 @@ async function buildWatch() {
     outfile: "dist/ui.bundle.js",
     format: "iife",
     target: "es2017",
-    loader: { ".woff": "binary", ".ttf": "binary" },
+    loader: { ".woff": "binary", ".ttf": "binary", ".otf": "binary" },
     plugins: [
       {
         name: "inline-html",

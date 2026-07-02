@@ -1,26 +1,25 @@
 import type { Weight } from "./types";
 
-// Inter v4 static TTFs — Inter_18pt-*.ttf (18pt optical size, good for screen content).
-// All 9 weights + italics are covered; no nearest-weight fallback needed.
+// Inter v4 static OTFs — CFF outlines; fontkit subsets CFF correctly (unlike TTF glyf tables).
 // esbuild binary loader inlines these as Uint8Array constants.
-import n100 from "../fonts/Inter_18pt-Thin.ttf";
-import n200 from "../fonts/Inter_18pt-ExtraLight.ttf";
-import n300 from "../fonts/Inter_18pt-Light.ttf";
-import n400 from "../fonts/Inter_18pt-Regular.ttf";
-import n500 from "../fonts/Inter_18pt-Medium.ttf";
-import n600 from "../fonts/Inter_18pt-SemiBold.ttf";
-import n700 from "../fonts/Inter_18pt-Bold.ttf";
-import n800 from "../fonts/Inter_18pt-ExtraBold.ttf";
-import n900 from "../fonts/Inter_18pt-Black.ttf";
-import i100 from "../fonts/Inter_18pt-ThinItalic.ttf";
-import i200 from "../fonts/Inter_18pt-ExtraLightItalic.ttf";
-import i300 from "../fonts/Inter_18pt-LightItalic.ttf";
-import i400 from "../fonts/Inter_18pt-Italic.ttf";
-import i500 from "../fonts/Inter_18pt-MediumItalic.ttf";
-import i600 from "../fonts/Inter_18pt-SemiBoldItalic.ttf";
-import i700 from "../fonts/Inter_18pt-BoldItalic.ttf";
-import i800 from "../fonts/Inter_18pt-ExtraBoldItalic.ttf";
-import i900 from "../fonts/Inter_18pt-BlackItalic.ttf";
+import n100 from "../fonts/Inter-Thin.otf";
+import n200 from "../fonts/Inter-ExtraLight.otf";
+import n300 from "../fonts/Inter-Light.otf";
+import n400 from "../fonts/Inter-Regular.otf";
+import n500 from "../fonts/Inter-Medium.otf";
+import n600 from "../fonts/Inter-SemiBold.otf";
+import n700 from "../fonts/Inter-Bold.otf";
+import n800 from "../fonts/Inter-ExtraBold.otf";
+import n900 from "../fonts/Inter-Black.otf";
+import i100 from "../fonts/Inter-ThinItalic.otf";
+import i200 from "../fonts/Inter-ExtraLightItalic.otf";
+import i300 from "../fonts/Inter-LightItalic.otf";
+import i400 from "../fonts/Inter-Italic.otf";
+import i500 from "../fonts/Inter-MediumItalic.otf";
+import i600 from "../fonts/Inter-SemiBoldItalic.otf";
+import i700 from "../fonts/Inter-BoldItalic.otf";
+import i800 from "../fonts/Inter-ExtraBoldItalic.otf";
+import i900 from "../fonts/Inter-BlackItalic.otf";
 
 const NORMAL: Record<Weight, Uint8Array> = {
   100: n100, 200: n200, 300: n300, 400: n400, 500: n500,

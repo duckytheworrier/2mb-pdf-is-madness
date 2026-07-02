@@ -73,7 +73,7 @@ function extractTextBox(frame: FrameNode, t: TextNode): TextBox {
 
   const segments: Segment[] = [];
   const styled = t.getStyledTextSegments([
-    "fontName", "fontSize", "fills", "letterSpacing", "opacity",
+    "fontName", "fontSize", "fills", "letterSpacing",
   ]);
   // Node-level opacity multiplies every fill's opacity.
   const nodeOpacity = t.opacity ?? 1;
@@ -85,8 +85,7 @@ function extractTextBox(frame: FrameNode, t: TextNode): TextBox {
     const color = fill ? fill.color : { r: 0, g: 0, b: 0 };
     // SolidPaint.opacity is the fill layer opacity; multiply with node opacity.
     const fillOpacity = fill ? (fill.opacity ?? 1) : 1;
-    const segmentOpacity = (s as any).opacity ?? 1; // per-character opacity (rare)
-    const opacity = fillOpacity * nodeOpacity * segmentOpacity;
+    const opacity = fillOpacity * nodeOpacity;
     const ls = s.letterSpacing as LetterSpacing;
     segments.push({
       text: s.characters,
