@@ -1,42 +1,96 @@
 import type { Weight } from "./types";
 
-// Cache by "weight-italic"
+// Per-variant cache: "Family:weight:i|n" -> woff2 bytes
 const cache = new Map<string, Uint8Array>();
+// Per-URL cache so two weights that share a file (rare) don't double-fetch
+const urlCache = new Map<string, Uint8Array>();
 
-// Variable-font TTFs on the google/fonts mirror (CORS: * on raw.githubusercontent).
-const INTER_ROMAN =
-  "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf";
-const INTER_ITALIC =
-  "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter-Italic%5Bopsz,wght%5D.ttf";
-
-// Cache the raw variable font bytes so we only fetch once per axis direction.
-const variableCache = new Map<string, Uint8Array>();
-
-export async function getInterFont(weight: Weight, italic: boolean): Promise<Uint8Array> {
-  const key = `${weight}-${italic ? "i" : "n"}`;
-  const hit = cache.get(key);
+/**
+ * Fetch a font from Google Fonts for a given family, weight, and style.
+ *
+ * Flow:
+ *   1. Hit fonts.googleapis.com/css2 to get the @font-face CSS for the variant.
+ *   2. Parse the last fonts.gstatic.com URL from the CSS (the "latin" subset block).
+ *   3. Fetch the woff2 file from fonts.gstatic.com.
+ *   4. Return the bytes — @pdf-lib/fontkit supports woff2 natively (built-in Brotli).
+ *
+ * To support any Google Font later, swap "Inter" for the family name from the text node.
+ */
+export async function getGoogleFont(
+  family: string,
+  weight: Weight,
+  italic: boolean
+): Promise<Uint8Array> {
+  const cacheKey = `${family}:${weight}:${italic ? "i" : "n"}`;
+  const hit = cache.get(cacheKey);
   if (hit) return hit;
 
-  const url = italic ? INTER_ITALIC : INTER_ROMAN;
-  const varKey = italic ? "italic" : "roman";
+  // Build the CSS API URL for this exact variant.
+  // Use ital,wght axis to get the correct slice even for italic.
+  const ital = italic ? 1 : 0;
+  const apiUrl = italic
+    ? `https://fonts.googleapis.com/css2?family=${enc(family)}:ital,wght@1,${weight}&display=swap`
+    : `https://fonts.googleapis.com/css2?family=${enc(family)}:wght@${weight}&display=swap`;
 
-  let variableTtf = variableCache.get(varKey);
-  if (!variableTtf) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`font fetch failed: ${res.status} ${url}`);
-    variableTtf = new Uint8Array(await res.arrayBuffer());
-    variableCache.set(varKey, variableTtf);
+  const cssRes = await fetch(apiUrl);
+  if (!cssRes.ok) {
+    throw new Error(`Google Fonts CSS fetch failed (${cssRes.status}) for ${family} ${weight}${italic ? " italic" : ""}`);
+  }
+  const css = await cssRes.text();
+
+  // The CSS response contains one @font-face block per unicode range.
+  // The last fonts.gstatic.com URL is the "latin" (base Latin) subset, which is
+  // sufficient for most PDF content. pdf-lib subsets it further to used glyphs only.
+  const fontUrl = parseLastGstaticUrl(css);
+  if (!fontUrl) {
+    throw new Error(`No font URL found in Google Fonts response for ${family} ${weight}. CSS snippet: ${css.slice(0, 200)}`);
   }
 
-  // Variable font instancing: create a static instance at the requested weight.
-  // fontkit (bundled with @pdf-lib/fontkit) supports variable fonts via getVariation(),
-  // but does not expose a re-serialization path. So we embed the full variable TTF and
-  // accept that pdf-lib uses the default axis value (Regular weight) for rendering weight.
-  // Visual weight fidelity comes from the raster background; the real text layer primarily
-  // exists for selectability/searchability. Switch to bundled static TTFs (option 1 in
-  // the spec) when weight fidelity in the text layer matters.
-  const staticTtf = variableTtf;
+  let bytes = urlCache.get(fontUrl);
+  if (!bytes) {
+    const fontRes = await fetch(fontUrl);
+    if (!fontRes.ok) {
+      throw new Error(`Font file fetch failed (${fontRes.status}): ${fontUrl}`);
+    }
+    bytes = new Uint8Array(await fontRes.arrayBuffer());
+    urlCache.set(fontUrl, bytes);
+  }
 
-  cache.set(key, staticTtf);
-  return staticTtf;
+  cache.set(cacheKey, bytes);
+  return bytes;
+}
+
+// Walk the CSS string looking for url(...) values that come from fonts.gstatic.com.
+// Returns the last one found (Google Fonts puts the base Latin block last).
+function parseLastGstaticUrl(css: string): string | null {
+  let last: string | null = null;
+  let pos = 0;
+  while (pos < css.length) {
+    const open = css.indexOf("url(", pos);
+    if (open === -1) break;
+    const close = css.indexOf(")", open);
+    if (close === -1) break;
+    let url = css.slice(open + 4, close).trim();
+    // Strip surrounding single or double quotes
+    if (url.length >= 2) {
+      const q = url[0];
+      if ((q === '"' || q === "'") && url[url.length - 1] === q) {
+        url = url.slice(1, -1);
+      }
+    }
+    if (url.indexOf("fonts.gstatic.com") !== -1) {
+      last = url;
+    }
+    pos = close + 1;
+  }
+  return last;
+}
+
+function enc(s: string): string {
+  return encodeURIComponent(s);
+}
+
+// Convenience alias used by the rest of the codebase.
+export async function getInterFont(weight: Weight, italic: boolean): Promise<Uint8Array> {
+  return getGoogleFont("Inter", weight, italic);
 }
