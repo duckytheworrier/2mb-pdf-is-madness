@@ -6,10 +6,7 @@
   "ui": "dist/ui.html",
   "editorType": ["figma"],
   "networkAccess": {
-    "allowedDomains": [
-      "https://fonts.googleapis.com",
-      "https://fonts.gstatic.com"
-    ],
-    "reasoning": "fonts.googleapis.com for font CSS metadata; fonts.gstatic.com for the actual woff2 font files."
+    "allowedDomains": [],
+    "reasoning": "Fonts are bundled — no network access required."
   }
 }

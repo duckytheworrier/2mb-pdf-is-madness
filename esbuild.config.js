@@ -15,12 +15,14 @@ async function build() {
   });
 
   // ui thread -> single IIFE we inline into ui.html
+  // loader: binary turns .woff imports into Uint8Array constants
   await esbuild.build({
     entryPoints: ["src/ui.ts"],
     bundle: true,
     outfile: "dist/ui.bundle.js",
     format: "iife",
     target: "es2017",
+    loader: { ".woff": "binary" },
   });
 
   const uiJs = fs.readFileSync("dist/ui.bundle.js", "utf8");
@@ -46,6 +48,7 @@ async function buildWatch() {
     outfile: "dist/ui.bundle.js",
     format: "iife",
     target: "es2017",
+    loader: { ".woff": "binary" },
     plugins: [
       {
         name: "inline-html",

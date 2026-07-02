@@ -52,36 +52,19 @@ window.onmessage = async (e: MessageEvent) => {
 };
 
 async function buildPdf(frames: FramePayload[]) {
-  status("Fetching fonts...");
-
-  // Collect all (weight, italic) combos needed across all frames.
-  const needed = new Set<string>();
-  for (const frame of frames) {
-    for (const box of frame.texts) {
-      for (const seg of box.segments) {
-        needed.add(`${seg.weight}-${seg.italic}`);
-      }
-    }
-  }
-
-  // Pre-fetch all needed font variants (shares the variable-font download via cache).
-  const fontBytes = new Map<string, Uint8Array>();
-  for (const key of needed) {
-    const [w, i] = key.split("-");
-    fontBytes.set(key, await getInterFont(parseInt(w) as Weight, i === "true"));
-  }
-
   status("Building PDF...");
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
 
-  // Embed once per unique font variant.
+  // Embed one PDFFont per unique (weight, italic) combo used in the document.
+  // Fonts are bundled woff1 files — fontkit uses tinyInflate (zlib) to decode them,
+  // which is far faster than the pure-JS Brotli decoder needed for woff2.
   const embedded = new Map<string, PDFFont>();
   const getFont = async (weight: Weight, italic: boolean): Promise<PDFFont> => {
     const key = `${weight}-${italic}`;
     let f = embedded.get(key);
     if (!f) {
-      const bytes = fontBytes.get(key)!;
+      const bytes = getInterFont(weight, italic); // synchronous — bundled bytes
       f = await pdf.embedFont(bytes, { subset: true });
       embedded.set(key, f);
     }
@@ -92,17 +75,14 @@ async function buildPdf(frames: FramePayload[]) {
     status(`Building page: ${frame.name}...`);
     const page = pdf.addPage([frame.width, frame.height]);
 
-    // 1) Raster background — full-bleed, drawn at frame logical size.
+    // 1) Raster background — full-bleed at frame logical size.
     const pngImage = await pdf.embedPng(new Uint8Array(frame.png));
-    page.drawImage(pngImage, {
-      x: 0,
-      y: 0,
-      width: frame.width,
-      height: frame.height,
-    });
+    page.drawImage(pngImage, { x: 0, y: 0, width: frame.width, height: frame.height });
 
-    // 2) Real text on top.
+    // 2) Real selectable text on top.
     for (const box of frame.texts) {
+      if (box.segments.length === 0) continue;
+
       // Build PlacedRun list for this text box.
       const runs: PlacedRun[] = [];
       for (const seg of box.segments) {
@@ -119,23 +99,24 @@ async function buildPdf(frames: FramePayload[]) {
       // Wrap runs to the box width.
       const lines = wrapRuns(runs, box.width);
 
-      // Determine line height from the dominant (largest) font size.
-      const dominantSize = Math.max(...box.segments.map((s) => s.fontSize));
-      const dominantFont = await getFont(
-        box.segments.find((s) => s.fontSize === dominantSize)?.weight ?? 400,
-        box.segments.find((s) => s.fontSize === dominantSize)?.italic ?? false
+      // Line height based on the largest font size in this text box.
+      const dominantSeg = box.segments.reduce((a, b) =>
+        b.fontSize > a.fontSize ? b : a
       );
-      const lhPx = resolveLineHeight(box.lineHeight, dominantSize, dominantFont);
+      const dominantFont = await getFont(dominantSeg.weight, dominantSeg.italic);
+      const lhPx = resolveLineHeight(box.lineHeight, dominantSeg.fontSize, dominantFont);
 
-      // First baseline Y in Figma coords.
-      let baselineY = firstBaselineY(box, dominantSize, dominantFont, lhPx, lines.length);
+      let baselineY = firstBaselineY(
+        box, dominantSeg.fontSize, dominantFont, lhPx, lines.length
+      );
 
       for (const line of lines) {
         // Measure line width for horizontal alignment.
         let lineWidth = 0;
         for (const run of line) {
-          lineWidth += run.font.widthOfTextAtSize(run.text, run.size)
-            + run.spacing * Math.max(0, run.text.length - 1);
+          lineWidth +=
+            run.font.widthOfTextAtSize(run.text, run.size) +
+            run.spacing * Math.max(0, run.text.length - 1);
         }
 
         let runX = alignedX(box, lineWidth);
@@ -151,8 +132,9 @@ async function buildPdf(frames: FramePayload[]) {
             color: rgb(run.color.r, run.color.g, run.color.b),
             characterSpacing: run.spacing,
           });
-          runX += run.font.widthOfTextAtSize(run.text, run.size)
-            + run.spacing * Math.max(0, run.text.length - 1);
+          runX +=
+            run.font.widthOfTextAtSize(run.text, run.size) +
+            run.spacing * Math.max(0, run.text.length - 1);
         }
 
         baselineY += lhPx;
