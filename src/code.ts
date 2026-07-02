@@ -73,14 +73,20 @@ function extractTextBox(frame: FrameNode, t: TextNode): TextBox {
 
   const segments: Segment[] = [];
   const styled = t.getStyledTextSegments([
-    "fontName", "fontSize", "fills", "letterSpacing",
+    "fontName", "fontSize", "fills", "letterSpacing", "opacity",
   ]);
+  // Node-level opacity multiplies every fill's opacity.
+  const nodeOpacity = t.opacity ?? 1;
   for (const s of styled) {
     const fontName = s.fontName as FontName;
     const weight = styleToWeight(fontName.style);
     const italic = /italic/i.test(fontName.style);
     const fill = (s.fills as Paint[]).find((f) => f.type === "SOLID") as SolidPaint | undefined;
     const color = fill ? fill.color : { r: 0, g: 0, b: 0 };
+    // SolidPaint.opacity is the fill layer opacity; multiply with node opacity.
+    const fillOpacity = fill ? (fill.opacity ?? 1) : 1;
+    const segmentOpacity = (s as any).opacity ?? 1; // per-character opacity (rare)
+    const opacity = fillOpacity * nodeOpacity * segmentOpacity;
     const ls = s.letterSpacing as LetterSpacing;
     segments.push({
       text: s.characters,
@@ -88,6 +94,7 @@ function extractTextBox(frame: FrameNode, t: TextNode): TextBox {
       weight,
       italic,
       color,
+      opacity,
       letterSpacing: { value: ls.value, unit: ls.unit === "PERCENT" ? "PERCENT" : "PIXELS" },
       start: s.start,
       end: s.end,

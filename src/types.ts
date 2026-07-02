@@ -6,6 +6,7 @@ export interface Segment {
   weight: Weight;
   italic: boolean;
   color: { r: number; g: number; b: number }; // 0..1
+  opacity: number;  // fill.opacity * node.opacity, 0..1
   letterSpacing: { value: number; unit: "PIXELS" | "PERCENT" };
   start: number;
   end: number;

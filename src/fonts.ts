@@ -1,27 +1,26 @@
 import type { Weight } from "./types";
 
-// esbuild binary loader turns each .woff import into a Uint8Array.
-// woff1 (zlib/deflate) — fontkit's WOFFFont class handles this with tinyInflate,
-// which is far faster than the pure-JS Brotli decoder used for woff2.
-// All files from @fontsource/inter — Latin subset, per weight, per style.
-import n100 from "../fonts/inter-latin-100-normal.woff";
-import n200 from "../fonts/inter-latin-200-normal.woff";
-import n300 from "../fonts/inter-latin-300-normal.woff";
-import n400 from "../fonts/inter-latin-400-normal.woff";
-import n500 from "../fonts/inter-latin-500-normal.woff";
-import n600 from "../fonts/inter-latin-600-normal.woff";
-import n700 from "../fonts/inter-latin-700-normal.woff";
-import n800 from "../fonts/inter-latin-800-normal.woff";
-import n900 from "../fonts/inter-latin-900-normal.woff";
-import i100 from "../fonts/inter-latin-100-italic.woff";
-import i200 from "../fonts/inter-latin-200-italic.woff";
-import i300 from "../fonts/inter-latin-300-italic.woff";
-import i400 from "../fonts/inter-latin-400-italic.woff";
-import i500 from "../fonts/inter-latin-500-italic.woff";
-import i600 from "../fonts/inter-latin-600-italic.woff";
-import i700 from "../fonts/inter-latin-700-italic.woff";
-import i800 from "../fonts/inter-latin-800-italic.woff";
-import i900 from "../fonts/inter-latin-900-italic.woff";
+// Inter v4 static TTFs — Inter_18pt-*.ttf (18pt optical size, good for screen content).
+// All 9 weights + italics are covered; no nearest-weight fallback needed.
+// esbuild binary loader inlines these as Uint8Array constants.
+import n100 from "../fonts/Inter_18pt-Thin.ttf";
+import n200 from "../fonts/Inter_18pt-ExtraLight.ttf";
+import n300 from "../fonts/Inter_18pt-Light.ttf";
+import n400 from "../fonts/Inter_18pt-Regular.ttf";
+import n500 from "../fonts/Inter_18pt-Medium.ttf";
+import n600 from "../fonts/Inter_18pt-SemiBold.ttf";
+import n700 from "../fonts/Inter_18pt-Bold.ttf";
+import n800 from "../fonts/Inter_18pt-ExtraBold.ttf";
+import n900 from "../fonts/Inter_18pt-Black.ttf";
+import i100 from "../fonts/Inter_18pt-ThinItalic.ttf";
+import i200 from "../fonts/Inter_18pt-ExtraLightItalic.ttf";
+import i300 from "../fonts/Inter_18pt-LightItalic.ttf";
+import i400 from "../fonts/Inter_18pt-Italic.ttf";
+import i500 from "../fonts/Inter_18pt-MediumItalic.ttf";
+import i600 from "../fonts/Inter_18pt-SemiBoldItalic.ttf";
+import i700 from "../fonts/Inter_18pt-BoldItalic.ttf";
+import i800 from "../fonts/Inter_18pt-ExtraBoldItalic.ttf";
+import i900 from "../fonts/Inter_18pt-BlackItalic.ttf";
 
 const NORMAL: Record<Weight, Uint8Array> = {
   100: n100, 200: n200, 300: n300, 400: n400, 500: n500,

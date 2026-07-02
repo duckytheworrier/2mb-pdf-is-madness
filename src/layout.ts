@@ -27,12 +27,18 @@ export function firstBaselineY(
   lineHeightPx: number,
   lineCount: number
 ): number {
-  const ascent = font.heightAtSize(fontSize, { descender: false });
-  const leading = (lineHeightPx - fontSize) / 2; // half-leading above first line
+  const ascent  = font.heightAtSize(fontSize, { descender: false });
+  // emHeight = ascent + descent (the full vertical extent the font declares).
+  // This is often larger than fontSize (Inter's em-box at 16px is ~19.4px).
+  const emHeight = font.heightAtSize(fontSize, { descender: true });
+  // Half-leading: the space added above (and below) each line slot to reach
+  // the specified line height.  Using emHeight — not fontSize — avoids a
+  // systematic baseline-too-low error equal to (emHeight - fontSize) / 2.
+  const halfLeading = (lineHeightPx - emHeight) / 2;
   let topPad = 0;
   if (box.alignV === "CENTER") topPad = (box.height - lineHeightPx * lineCount) / 2;
   else if (box.alignV === "BOTTOM") topPad = box.height - lineHeightPx * lineCount;
-  return box.y + topPad + leading + ascent;
+  return box.y + topPad + Math.max(0, halfLeading) + ascent;
 }
 
 // letterSpacing in px for pdf-lib characterSpacing.
@@ -48,7 +54,8 @@ export interface PlacedRun {
   font: PDFFont;
   size: number;
   color: Segment["color"];
-  spacing: number; // letterSpacing in px
+  opacity: number;  // 0..1
+  spacing: number;  // letterSpacing in px
 }
 
 // Greedy word-wrap: splits runs on whitespace and hard line-breaks, accumulates
@@ -86,6 +93,7 @@ export function wrapRuns(runs: PlacedRun[], maxWidth: number): PlacedRun[][] {
       last.font === run.font &&
       last.size === run.size &&
       last.color === run.color &&
+      last.opacity === run.opacity &&
       last.spacing === run.spacing
     ) {
       currentLine[currentLine.length - 1] = { ...last, text: last.text + token };

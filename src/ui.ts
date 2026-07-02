@@ -92,6 +92,7 @@ async function buildPdf(frames: FramePayload[]) {
           font,
           size: seg.fontSize,
           color: seg.color,
+          opacity: seg.opacity,
           spacing: letterSpacingPx(seg),
         });
       }
@@ -130,6 +131,7 @@ async function buildPdf(frames: FramePayload[]) {
             size: run.size,
             font: run.font,
             color: rgb(run.color.r, run.color.g, run.color.b),
+            opacity: run.opacity,
             characterSpacing: run.spacing,
           });
           runX +=
