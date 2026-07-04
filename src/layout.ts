@@ -66,6 +66,7 @@ export interface PlacedRun {
   opacity: number;  // 0..1
   spacing: number;  // letterSpacing in px
   hyperlink: string | null;
+  textDecoration: "NONE" | "UNDERLINE" | "STRIKETHROUGH";
 }
 
 // Vietnamese code-point ranges (from @fontsource/inter CSS unicode-range).
@@ -185,7 +186,8 @@ export function wrapRuns(runs: PlacedRun[], maxWidth: number): PlacedRun[][] {
       last.color === run.color &&
       last.opacity === run.opacity &&
       last.spacing === run.spacing &&
-      last.hyperlink === run.hyperlink
+      last.hyperlink === run.hyperlink &&
+      last.textDecoration === run.textDecoration
     ) {
       currentLine[currentLine.length - 1] = { ...last, text: last.text + token };
     } else {

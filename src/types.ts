@@ -9,6 +9,7 @@ export interface Segment {
   opacity: number;  // fill.opacity * node.opacity, 0..1
   letterSpacing: { value: number; unit: "PIXELS" | "PERCENT" };
   hyperlink: string | null; // URL from Figma hyperlink; null if none or NODE-type
+  textDecoration: "NONE" | "UNDERLINE" | "STRIKETHROUGH";
   start: number;
   end: number;
 }

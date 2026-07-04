@@ -158,6 +158,7 @@ async function buildPdf(frames: FramePayload[]) {
           opacity: seg.opacity,
           spacing: letterSpacingPx(seg),
           hyperlink: seg.hyperlink,
+          textDecoration: seg.textDecoration,
         });
       }
 
@@ -192,6 +193,7 @@ async function buildPdf(frames: FramePayload[]) {
           if (run.hyperlink) {
             addLink(page, startX, pdfY - run.size * 0.2, runX, pdfY + run.size * 0.8, run.hyperlink);
           }
+          drawDecoration(page, run, startX, runX, pdfY);
         }
 
         baselineY += lhPx;
@@ -202,6 +204,30 @@ async function buildPdf(frames: FramePayload[]) {
   status("Saving PDF...");
   const bytes = await pdf.save();
   download(bytes, frames.length === 1 ? `${frames[0].name}.pdf` : "export.pdf");
+}
+
+// Draw underline or strikethrough for a run. pdf-lib has no built-in text
+// decoration, so we manually draw a thin line at the correct y offset.
+function drawDecoration(
+  page: PDFPage,
+  run: PlacedRun,
+  x1: number,
+  x2: number,
+  baselineY: number
+) {
+  if (run.textDecoration === "NONE") return;
+  const thickness = Math.max(0.5, run.size * 0.06);
+  // Underline: slightly below baseline. Strikethrough: ~30% above baseline.
+  const offsetY = run.textDecoration === "STRIKETHROUGH"
+    ? run.size * 0.3
+    : -(run.size * 0.1);
+  page.drawLine({
+    start: { x: x1, y: baselineY + offsetY },
+    end:   { x: x2, y: baselineY + offsetY },
+    thickness,
+    color: rgb(run.color.r, run.color.g, run.color.b),
+    opacity: run.opacity,
+  });
 }
 
 // Add a PDF URI link annotation covering [x1,y1]→[x2,y2] (PDF y-up coords).

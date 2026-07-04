@@ -106,12 +106,19 @@ function extractTextBox(frame: FrameNode, t: TextNode): TextBox {
   const x = ta[0][2] - fa[0][2];
   const y = ta[1][2] - fa[1][2];
 
-  const segments: Segment[] = [];
+  // Figma does NOT include list markers in TextNode.characters — they are rendered
+  // automatically from per-paragraph listOptions metadata.  Build a map of
+  // paragraph-start character indices → the marker text to prepend.
+  const bulletMap = buildBulletMap(t);
+
   const styled = t.getStyledTextSegments([
-    "fontName", "fontSize", "fills", "letterSpacing", "hyperlink",
+    "fontName", "fontSize", "fills", "letterSpacing",
+    "hyperlink", "textDecoration", "textCase",
   ]);
   // Node-level opacity multiplies every fill's opacity.
   const nodeOpacity = t.opacity ?? 1;
+  const segments: Segment[] = [];
+
   for (const s of styled) {
     const fontName = s.fontName as FontName;
     const weight = styleToWeight(fontName.style);
@@ -123,18 +130,52 @@ function extractTextBox(frame: FrameNode, t: TextNode): TextBox {
     const opacity = fillOpacity * nodeOpacity;
     const ls = s.letterSpacing as LetterSpacing;
     const hl = s.hyperlink as { type: "URL" | "NODE"; value: string } | null;
-    segments.push({
-      text: s.characters,
+    const tc = s.textCase as string ?? "ORIGINAL";
+
+    const baseProps = {
       fontSize: s.fontSize as number,
-      weight,
-      italic,
-      color,
-      opacity,
-      letterSpacing: { value: ls.value, unit: ls.unit === "PERCENT" ? "PERCENT" : "PIXELS" },
-      hyperlink: hl?.type === "URL" ? hl.value : null,
+      weight, italic, color, opacity,
+      letterSpacing: { value: ls.value, unit: ls.unit === "PERCENT" ? "PERCENT" : "PIXELS" } as const,
       start: s.start,
       end: s.end,
-    });
+    };
+
+    // Bullet insertions that fall within this segment's character range.
+    const bulletPositions = [...bulletMap.entries()]
+      .filter(([pos]) => pos >= s.start && pos < s.end)
+      .sort((a, b) => a[0] - b[0]);
+
+    let cursor = s.start;
+    const rawText = s.characters;
+
+    for (const [pos, bullet] of bulletPositions) {
+      if (pos > cursor) {
+        segments.push({
+          ...baseProps,
+          text: applyTextCase(rawText.slice(cursor - s.start, pos - s.start), tc),
+          hyperlink: hl?.type === "URL" ? hl.value : null,
+          textDecoration: (s.textDecoration as "NONE" | "UNDERLINE" | "STRIKETHROUGH") ?? "NONE",
+        });
+      }
+      // Marker segment inherits font/size/color from its paragraph's first run.
+      segments.push({
+        ...baseProps,
+        text: bullet,
+        hyperlink: null,
+        textDecoration: "NONE" as const,
+      });
+      cursor = pos;
+    }
+
+    const remaining = rawText.slice(cursor - s.start);
+    if (remaining) {
+      segments.push({
+        ...baseProps,
+        text: applyTextCase(remaining, tc),
+        hyperlink: hl?.type === "URL" ? hl.value : null,
+        textDecoration: (s.textDecoration as "NONE" | "UNDERLINE" | "STRIKETHROUGH") ?? "NONE",
+      });
+    }
   }
 
   const lh = t.lineHeight as LineHeight;
@@ -153,6 +194,61 @@ function extractTextBox(frame: FrameNode, t: TextNode): TextBox {
     alignH: t.textAlignHorizontal,
     alignV: t.textAlignVertical,
   };
+}
+
+// Returns a map of paragraph-start character index → bullet/number marker text.
+// Figma renders these markers outside the raw characters string, so we must
+// reconstruct them to make the PDF text layer match the raster.
+function buildBulletMap(t: TextNode): Map<number, string> {
+  const chars = t.characters;
+  if (!chars) return new Map();
+
+  const listSegs = t.getStyledTextSegments(["listOptions"]);
+
+  const getListTypeAt = (idx: number): "ORDERED" | "UNORDERED" | "NONE" => {
+    for (const s of listSegs) {
+      if (idx >= s.start && idx < s.end) return s.listOptions.type as "ORDERED" | "UNORDERED" | "NONE";
+    }
+    return "NONE";
+  };
+
+  const map = new Map<number, string>();
+  let orderedCounter = 1;
+  let prevWasOrdered = false;
+
+  const processParagraphStart = (idx: number) => {
+    if (idx >= chars.length) return;
+    const type = getListTypeAt(idx);
+    if (type === "UNORDERED") {
+      map.set(idx, "• ");
+      prevWasOrdered = false;
+    } else if (type === "ORDERED") {
+      if (!prevWasOrdered) orderedCounter = 1;
+      map.set(idx, `${orderedCounter}. `);
+      orderedCounter++;
+      prevWasOrdered = true;
+    } else {
+      if (prevWasOrdered) orderedCounter = 1;
+      prevWasOrdered = false;
+    }
+  };
+
+  processParagraphStart(0);
+  for (let i = 0; i < chars.length; i++) {
+    if (chars[i] === '\n') processParagraphStart(i + 1);
+  }
+  return map;
+}
+
+// Apply Figma textCase transformation to the raw characters string.
+function applyTextCase(text: string, tc: string): string {
+  switch (tc) {
+    case "UPPER": return text.toUpperCase();
+    case "LOWER": return text.toLowerCase();
+    case "TITLE": return text.replace(/\b\w/g, c => c.toUpperCase());
+    case "SMALL_CAPS": return text.toUpperCase(); // approximate — no true small-caps in pdf-lib
+    default: return text; // ORIGINAL
+  }
 }
 
 // Map Figma style strings to numeric weights.
