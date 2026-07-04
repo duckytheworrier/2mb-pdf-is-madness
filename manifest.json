@@ -1,10 +1,10 @@
 {
-  "name": "TrueText PDF (DIY)",
+  "name": "2MB PDF is madness",
   "id": "truetext-pdf-diy",
   "api": "1.0.0",
   "main": "dist/code.js",
   "ui": "dist/ui.html",
-  "editorType": ["figma"],
+"editorType": ["figma"],
   "networkAccess": {
     "allowedDomains": ["none"],
     "reasoning": "Fonts are bundled — no network access required."

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TrueText PDF</title>
+  <title>2MB PDF is madness</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -11,6 +11,34 @@
       padding: 12px;
       background: #fff;
       color: #333;
+    }
+    #scale-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    #scale-row label { flex: 1; color: #555; }
+    #scale {
+      padding: 3px 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    #counter {
+      text-align: center;
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 4px;
+      min-height: 16px;
+    }
+    #counter span {
+      display: inline-block;
+      background: #e8f4ff;
+      color: #0d8de3;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 1px 8px;
     }
     #run {
       width: 100%;
@@ -24,40 +52,33 @@
       cursor: pointer;
       transition: background 0.15s;
     }
-    #run:hover { background: #0d8de3; }
-    #run:disabled { background: #aaa; cursor: not-allowed; }
-    #scale-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    #scale-row label { flex: 1; color: #555; }
-    #scale {
-      padding: 3px 6px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 12px;
+    #run:hover:not(:disabled) { background: #0d8de3; }
+    #run:disabled {
+      background: #e0e0e0;
+      color: #999;
+      cursor: not-allowed;
     }
     #status {
       margin-top: 8px;
       min-height: 18px;
       color: #555;
       word-break: break-word;
+      text-align: center;
     }
     #status.error { color: #d93025; }
   </style>
 </head>
 <body>
   <div id="scale-row">
-    <label for="scale">Background scale</label>
+    <label for="scale">Background quality</label>
     <select id="scale">
-      <option value="1">1x</option>
-      <option value="2" selected>2x</option>
-      <option value="3">3x</option>
+      <option value="1">Low</option>
+      <option value="2" selected>Medium</option>
+      <option value="3">High</option>
     </select>
   </div>
-  <button id="run">Export selected frames to PDF</button>
+  <div id="counter"></div>
+  <button id="run" disabled>Choose at least 1 frame to export</button>
   <div id="status"></div>
 </body>
 <!-- UI_SCRIPT -->

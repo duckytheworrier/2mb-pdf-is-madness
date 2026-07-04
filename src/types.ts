@@ -8,6 +8,7 @@ export interface Segment {
   color: { r: number; g: number; b: number }; // 0..1
   opacity: number;  // fill.opacity * node.opacity, 0..1
   letterSpacing: { value: number; unit: "PIXELS" | "PERCENT" };
+  hyperlink: string | null; // URL from Figma hyperlink; null if none or NODE-type
   start: number;
   end: number;
 }
@@ -17,6 +18,7 @@ export interface TextBox {
   y: number;        // top, relative to frame, px
   width: number;
   height: number;
+  noWrap: boolean;  // true when textAutoResize === "WIDTH_AND_HEIGHT" — never wrap
   characters: string;
   segments: Segment[];
   lineHeight: { unit: "PIXELS" | "PERCENT" | "AUTO"; value: number };
@@ -35,7 +37,8 @@ export interface FramePayload {
 
 export type MsgToUI =
   | { type: "export"; frames: FramePayload[] }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  | { type: "selection"; count: number };
 
 export type MsgToCode =
   | { type: "ready" }
