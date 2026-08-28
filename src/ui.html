@@ -7,70 +7,75 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font: 12px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      padding: 12px;
+      font: 11px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 8px;
       background: #fff;
       color: #333;
     }
     #scale-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      margin-bottom: 6px;
     }
-    #scale-row label { flex: 1; color: #555; }
+    #scale-row label { color: #666; }
     #scale {
-      padding: 3px 6px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 12px;
+      padding: 2px 4px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      font-size: 11px;
+      color: #333;
+      background: #fafafa;
+      cursor: pointer;
     }
     #counter {
-      text-align: center;
-      font-size: 11px;
-      color: #888;
+      font-size: 10px;
+      color: #aaa;
       margin-bottom: 4px;
-      min-height: 16px;
     }
+    #counter:empty { margin-bottom: 0; }
     #counter span {
-      display: inline-block;
-      background: #e8f4ff;
-      color: #0d8de3;
+      background: #e6f3ff;
+      color: #0078d4;
       font-weight: 600;
-      border-radius: 10px;
-      padding: 1px 8px;
+      border-radius: 8px;
+      padding: 0 6px;
+      line-height: 16px;
+      display: inline-block;
     }
     #run {
       width: 100%;
-      padding: 8px 12px;
+      padding: 6px 10px;
       background: #18a0fb;
       color: #fff;
       border: none;
-      border-radius: 6px;
-      font-size: 12px;
+      border-radius: 5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.12s;
+      letter-spacing: 0.01em;
     }
     #run:hover:not(:disabled) { background: #0d8de3; }
     #run:disabled {
-      background: #e0e0e0;
-      color: #999;
+      background: #ebebeb;
+      color: #aaa;
       cursor: not-allowed;
     }
     #status {
-      margin-top: 8px;
-      min-height: 18px;
-      color: #555;
+      margin-top: 5px;
+      font-size: 10px;
+      color: #999;
       word-break: break-word;
       text-align: center;
     }
-    #status.error { color: #d93025; }
+    #status:empty { margin-top: 0; }
+    #status.error { color: #c0392b; }
   </style>
 </head>
 <body>
   <div id="scale-row">
-    <label for="scale">Background quality</label>
+    <label for="scale">Image quality</label>
     <select id="scale">
       <option value="1">Low</option>
       <option value="2" selected>Medium</option>
@@ -78,7 +83,7 @@
     </select>
   </div>
   <div id="counter"></div>
-  <button id="run" disabled>Choose at least 1 frame to export</button>
+  <button id="run" disabled>Select a frame to export</button>
   <div id="status"></div>
 </body>
 <!-- UI_SCRIPT -->

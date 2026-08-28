@@ -32,7 +32,7 @@ function updateSelection(count: number) {
   if (count === 0) {
     counterEl.innerHTML = "";
     runBtn.disabled = true;
-    runBtn.textContent = "Choose at least 1 frame to export";
+    runBtn.textContent = "Select a frame to export";
   } else {
     counterEl.innerHTML = `<span>${count} frame${count === 1 ? "" : "s"} selected</span>`;
     runBtn.disabled = false;

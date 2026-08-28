@@ -1,6 +1,6 @@
 import { FramePayload, TextBox, Segment, Weight, MsgToUI } from "./types";
 
-figma.showUI(__html__, { width: 320, height: 200 });
+figma.showUI(__html__, { width: 240, height: 90 });
 
 function selectedFrameCount(): number {
   return figma.currentPage.selection.filter(
