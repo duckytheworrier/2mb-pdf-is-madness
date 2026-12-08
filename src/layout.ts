@@ -59,8 +59,8 @@ export function letterSpacingPx(seg: Segment): number {
 // A run ready to place on the page.
 export interface PlacedRun {
   text: string;
-  font: PDFFont;    // latin — used for metrics and non-Vietnamese drawing
-  fontVi: PDFFont;  // vietnamese subset — used for chars in the Vietnamese ranges
+  font: PDFFont;      // the family's Latin font: metrics and the default
+  stack: GlyphFont[]; // fonts to try per character, in order
   size: number;
   color: Segment["color"];
   opacity: number;  // 0..1
@@ -69,77 +69,64 @@ export interface PlacedRun {
   textDecoration: "NONE" | "UNDERLINE" | "STRIKETHROUGH";
 }
 
-// Vietnamese code-point ranges (from @fontsource/inter CSS unicode-range).
-export function isVietnamese(cp: number): boolean {
-  return (cp >= 0x0102 && cp <= 0x0103) ||
-    (cp >= 0x0110 && cp <= 0x0111) ||
-    (cp >= 0x0128 && cp <= 0x0129) ||
-    (cp >= 0x0168 && cp <= 0x0169) ||
-    (cp >= 0x01A0 && cp <= 0x01A1) ||
-    (cp >= 0x01AF && cp <= 0x01B0) ||
-    cp === 0x0300 || cp === 0x0301 ||
-    (cp >= 0x0303 && cp <= 0x0304) ||
-    (cp >= 0x0308 && cp <= 0x0309) ||
-    cp === 0x0323 || cp === 0x0329 ||
-    (cp >= 0x1EA0 && cp <= 0x1EF9) ||
-    cp === 0x20AB;
+/** One embedded font and the code points it really has glyphs for. */
+export interface GlyphFont {
+  font: PDFFont;
+  chars: Set<number>;
 }
 
-// Latin code-point ranges present in the bundled latin woff1 subset
-// (from @fontsource/inter latin unicode-range). Anything outside both this and
-// the Vietnamese set has no glyph and must not be drawn (would show .notdef).
-export function isLatin(cp: number): boolean {
-  return (cp >= 0x0000 && cp <= 0x00FF) ||
-    cp === 0x0131 ||
-    (cp >= 0x0152 && cp <= 0x0153) ||
-    (cp >= 0x02BB && cp <= 0x02BC) ||
-    cp === 0x02C6 || cp === 0x02DA || cp === 0x02DC ||
-    cp === 0x0304 || cp === 0x0308 || cp === 0x0329 ||
-    (cp >= 0x2000 && cp <= 0x206F) ||
-    cp === 0x20AC || cp === 0x2122 ||
-    cp === 0x2191 || cp === 0x2193 ||
-    cp === 0x2212 || cp === 0x2215 ||
-    cp === 0xFEFF || cp === 0xFFFD;
+export function glyphFont(font: PDFFont): GlyphFont {
+  return { font, chars: new Set(font.getCharacterSet()) };
 }
 
-export type CharKind = "la" | "vi" | "skip";
-
-// Which font (if any) can render this character.
-export function classifyChar(cp: number): CharKind {
-  if (isVietnamese(cp)) return "vi";
-  if (isLatin(cp)) return "la";
-  return "skip"; // no glyph in any bundled subset — advance but do not draw
-}
-
-// Split text into consecutive same-kind segments.
-export function segmentByFont(text: string): { text: string; kind: CharKind }[] {
-  const segs: { text: string; kind: CharKind }[] = [];
+/**
+ * Split text into pieces that share one font: the first font in the run's
+ * stack that has the glyph (family Vietnamese, family Latin, then the Inter
+ * fallback). A character no font has gets font null: it is measured with the
+ * primary font but not drawn. The sandbox keeps such layers as image, so this
+ * only guards against gaps inside a subset's declared range.
+ */
+export function segmentRun(run: PlacedRun, text: string): { text: string; font: PDFFont | null }[] {
+  const segs: { text: string; font: PDFFont | null }[] = [];
   let cur = "";
-  let curKind: CharKind | null = null;
+  let curFont: PDFFont | null | undefined;
   for (const ch of text) {
-    const kind = classifyChar(ch.codePointAt(0)!);
-    if (curKind === null) curKind = kind;
-    if (kind !== curKind) {
-      segs.push({ text: cur, kind: curKind });
+    const cp = ch.codePointAt(0)!;
+    let font: PDFFont | null = null;
+    for (const g of run.stack) {
+      if (g.chars.has(cp)) { font = g.font; break; }
+    }
+    // Control characters (line breaks) have no glyph; keep them with the
+    // current piece so they never split a run.
+    if (font === null && cp < 0x20) font = curFont === undefined ? run.font : curFont;
+    if (curFont === undefined) curFont = font;
+    if (font !== curFont) {
+      segs.push({ text: cur, font: curFont });
       cur = "";
-      curKind = kind;
+      curFont = font;
     }
     cur += ch;
   }
-  if (cur) segs.push({ text: cur, kind: curKind! });
+  if (cur) segs.push({ text: cur, font: curFont === undefined ? null : curFont });
   return segs;
 }
 
-// Measure text width using the correct font per character. "skip" chars use the
-// latin font's fallback advance so following text stays positioned consistently.
+/** Characters as the PDF draws them: code points, not UTF-16 units. */
+export function glyphCount(text: string): number {
+  let n = 0;
+  for (const _ of text) n++;
+  return n;
+}
+
+// Measure text width using the font each character is drawn with.
 export function runWidth(run: PlacedRun, text: string): number {
   if (!text) return 0;
   let w = 0;
-  for (const seg of segmentByFont(text)) {
-    const font = seg.kind === "vi" ? run.fontVi : run.font;
-    w += font.widthOfTextAtSize(seg.text, run.size);
+  for (const seg of segmentRun(run, text)) {
+    w += (seg.font || run.font).widthOfTextAtSize(seg.text, run.size);
   }
-  w += run.spacing * Math.max(0, text.length - 1);
+  // Letter spacing follows every glyph, as in Figma and the PDF Tc operator.
+  w += run.spacing * glyphCount(text);
   return w;
 }
 
@@ -181,7 +168,7 @@ export function wrapRuns(runs: PlacedRun[], maxWidth: number): PlacedRun[][] {
     if (
       last &&
       last.font === run.font &&
-      last.fontVi === run.fontVi &&
+      last.stack === run.stack &&
       last.size === run.size &&
       last.color === run.color &&
       last.opacity === run.opacity &&

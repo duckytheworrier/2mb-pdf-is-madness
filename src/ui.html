@@ -3,88 +3,374 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2MB PDF is madness</title>
+  <title>Featherweight PDF</title>
   <style>
+    /* Figma injects --figma-color-* when the plugin opens with themeColors.
+       The fallbacks are Figma's light theme, used only outside Figma. */
+    :root {
+      --bg: var(--figma-color-bg, #ffffff);
+      --bg-2: var(--figma-color-bg-secondary, #f5f5f5);
+      --bg-hover: var(--figma-color-bg-hover, #f5f5f5);
+      --bg-pressed: var(--figma-color-bg-pressed, #e6e6e6);
+      --bg-selected: var(--figma-color-bg-selected, #e5f4ff);
+      --bg-brand: var(--figma-color-bg-brand, #0d99ff);
+      --bg-brand-hover: var(--figma-color-bg-brand-hover, #007be5);
+      --bg-brand-pressed: var(--figma-color-bg-brand-pressed, #0768cf);
+      --bg-disabled: var(--figma-color-bg-disabled, #d9d9d9);
+      --bg-warning: var(--figma-color-bg-warning-tertiary, #fff1c2);
+      --bg-danger: var(--figma-color-bg-danger-tertiary, #ffe2e0);
+      --bg-success: var(--figma-color-bg-success-tertiary, #dcf8e5);
+      --text: var(--figma-color-text, #000000e5);
+      --text-2: var(--figma-color-text-secondary, #00000080);
+      --text-3: var(--figma-color-text-tertiary, #0000004d);
+      --text-onbrand: var(--figma-color-text-onbrand, #ffffff);
+      --text-disabled: var(--figma-color-text-disabled, #0000004d);
+      --text-warning: var(--figma-color-text-warning, #b86200);
+      --text-danger: var(--figma-color-text-danger, #dc3412);
+      --text-success: var(--figma-color-text-success, #009951);
+      --icon: var(--figma-color-icon, #000000e5);
+      --icon-2: var(--figma-color-icon-secondary, #00000080);
+      --icon-3: var(--figma-color-icon-tertiary, #0000004d);
+      --icon-warning: var(--figma-color-icon-warning, #f7a400);
+      --icon-danger: var(--figma-color-icon-danger, #f24822);
+      --icon-success: var(--figma-color-icon-success, #14ae5c);
+      --border: var(--figma-color-border, #e6e6e6);
+      --border-strong: var(--figma-color-border-strong, #2c2c2c);
+      --border-selected: var(--figma-color-border-selected, #0d99ff);
+
+      --font: "Panel Inter", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --radius: 5px;
+      --control: 24px;
+      --pad: 16px;
+      --row: 32px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); }
     body {
-      font: 11px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      padding: 8px;
-      background: #fff;
-      color: #333;
+      font: 400 11px/16px var(--font);
+      color: var(--text);
+      letter-spacing: 0.005em;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
     }
-    #scale-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
+    ::selection { background: var(--bg-selected); color: var(--text); }
+    button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+    button { background: none; border: 0; cursor: default; }
+    :focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--border-selected); outline-offset: -2px; }
+    [hidden] { display: none !important; }
+    .num { font-variant-numeric: tabular-nums; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
     }
-    #scale-row label { color: #666; }
-    #scale {
-      padding: 2px 4px;
-      border: 1px solid #ddd;
-      border-radius: 3px;
-      font-size: 11px;
-      color: #333;
-      background: #fafafa;
-      cursor: pointer;
+    svg { display: block; flex: none; }
+
+    /* ---------- Sections ---------- */
+    /* The footer stays visible; only the settings scroll once the window hits
+       its height cap. */
+    .panel { display: flex; flex-direction: column; height: 100vh; }
+    .scroll {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
     }
-    #counter {
-      font-size: 10px;
-      color: #aaa;
-      margin-bottom: 4px;
+    @supports not selector(::-webkit-scrollbar) {
+      .scroll { scrollbar-width: thin; scrollbar-color: var(--icon-3) transparent; }
     }
-    #counter:empty { margin-bottom: 0; }
-    #counter span {
-      background: #e6f3ff;
-      color: #0078d4;
-      font-weight: 600;
-      border-radius: 8px;
-      padding: 0 6px;
-      line-height: 16px;
-      display: inline-block;
+    .scroll::-webkit-scrollbar-button { display: none; height: 0; }
+    .scroll::-webkit-scrollbar { width: 8px; }
+    .scroll::-webkit-scrollbar-thumb { background: var(--icon-3); border-radius: 4px; border: 2px solid var(--bg); }
+    .footer { flex: none; }
+    .scroll.scrolled + .footer { border-top: 1px solid var(--border); }
+    .section { padding: 8px 0 12px; border-bottom: 1px solid var(--border); }
+    .section-head {
+      display: flex; align-items: center; gap: 4px;
+      height: 32px; padding: 0 8px 0 var(--pad);
     }
-    #run {
-      width: 100%;
-      padding: 6px 10px;
-      background: #18a0fb;
-      color: #fff;
-      border: none;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.12s;
-      letter-spacing: 0.01em;
+    .section-head h2 { font-size: 11px; font-weight: 600; line-height: 16px; }
+    .section-head .count { color: var(--text-2); }
+    .section-head .spacer { flex: 1; }
+
+    .text-btn {
+      height: var(--control); padding: 0 8px; border-radius: var(--radius);
+      color: var(--text-2);
     }
-    #run:hover:not(:disabled) { background: #0d8de3; }
-    #run:disabled {
-      background: #ebebeb;
-      color: #aaa;
-      cursor: not-allowed;
+    .text-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .text-btn:active { background: var(--bg-pressed); }
+
+    /* ---------- Page list ---------- */
+    .page-list {
+      list-style: none; position: relative;
+      padding: 0 8px;
     }
-    #status {
-      margin-top: 5px;
-      font-size: 10px;
-      color: #999;
-      word-break: break-word;
-      text-align: center;
+    .page {
+      position: relative;
+      display: grid; grid-template-columns: 16px 20px 1fr auto; align-items: center; gap: 4px;
+      height: var(--row); padding: 0 8px 0 4px; border-radius: var(--radius);
+      background: var(--bg);
+      touch-action: none; user-select: none;
     }
-    #status:empty { margin-top: 0; }
-    #status.error { color: #c0392b; }
+    .page:hover { background: var(--bg-hover); }
+    .page .grip { color: var(--icon-3); cursor: grab; opacity: 0; transition: opacity 120ms; }
+    .page:hover .grip, .page:focus-visible .grip, .page.dragging .grip { opacity: 1; }
+    .page .index { color: var(--text-2); text-align: right; padding-right: 4px; }
+    .page .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .page .dims { color: var(--text-2); }
+    .page.settling { transition: transform 180ms var(--ease-out); }
+    .page.dragging {
+      z-index: 2; background: var(--bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), 0 0 0 1px var(--border);
+      cursor: grabbing;
+    }
+    .page.dragging .grip { cursor: grabbing; color: var(--icon-2); }
+    .page-list.locked .page { pointer-events: none; }
+    .page-list.locked .grip { opacity: 0; }
+    .list-hint { padding: 4px var(--pad) 0; color: var(--text-2); }
+
+    .empty {
+      display: flex; gap: 8px; margin: 0 var(--pad);
+      padding: 12px; border: 1px dashed var(--border); border-radius: var(--radius);
+      color: var(--text-2);
+    }
+    .empty svg { color: var(--icon-2); margin-top: 0; }
+    .empty strong { display: block; color: var(--text); font-weight: 500; }
+
+    /* ---------- Fields ---------- */
+    .field {
+      display: grid; grid-template-columns: 72px 1fr; align-items: center; column-gap: 8px;
+      min-height: 32px; padding: 0 var(--pad);
+    }
+    .field > label, .field > .label { color: var(--text-2); }
+
+    .segmented {
+      display: flex; height: var(--control); padding: 1px;
+      background: var(--bg-2); border-radius: var(--radius);
+    }
+    .segmented button {
+      flex: 1; border-radius: 4px; color: var(--text-2);
+      border: 1px solid transparent;
+    }
+    .segmented button:hover { color: var(--text); }
+    .segmented button[aria-checked="true"] {
+      background: var(--bg); color: var(--text); font-weight: 500;
+      border-color: var(--border);
+    }
+    .segmented button:focus-visible { outline-offset: -1px; }
+    /* Locked while exporting. */
+    .segmented button:disabled,
+    .segmented button[aria-checked="true"]:disabled { color: var(--text-disabled); }
+    .slider:has(input:disabled) output { color: var(--text-disabled); }
+    input[type="range"]:disabled::-webkit-slider-runnable-track {
+      background: linear-gradient(to right, var(--icon-3) var(--fill), var(--bg-pressed) var(--fill));
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+    .input:has(input:disabled) { border-color: transparent; }
+    .input input:disabled { color: var(--text-disabled); }
+    .text-btn:disabled { color: var(--text-disabled); background: none; }
+    .page-list.locked .page { color: var(--text-disabled); }
+
+    .slider { display: flex; align-items: center; gap: 8px; }
+    .slider output { width: 22px; text-align: right; color: var(--text); }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; flex: 1;
+      height: var(--control); background: transparent;
+      --fill: 50%;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px; border-radius: 2px;
+      background: linear-gradient(to right, var(--icon-2) var(--fill), var(--bg-pressed) var(--fill));
+    }
+    input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--bg-pressed); }
+    input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--icon-2); }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px;
+      border-radius: 50%; background: #fff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    input[type="range"]:focus-visible { outline: none; }
+    input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--border-selected); }
+
+    .hint { padding: 4px var(--pad) 0; color: var(--text-2); }
+
+    .input {
+      display: flex; align-items: center; height: var(--control);
+      margin: 0 var(--pad); padding: 0 8px;
+      background: var(--bg-2); border: 1px solid transparent; border-radius: var(--radius);
+    }
+    .input:hover { border-color: var(--border); }
+    .input:focus-within { border-color: var(--border-selected); background: var(--bg); }
+    .input input {
+      flex: 1; min-width: 0; height: 100%; border: 0; background: transparent;
+      caret-color: var(--border-selected); text-overflow: ellipsis;
+    }
+    .input input::placeholder { color: var(--text-3); }
+    .input .suffix { color: var(--text-2); padding-left: 2px; }
+
+    /* ---------- Footer ---------- */
+    .footer { display: flex; flex-direction: column; gap: 8px; padding: 12px var(--pad) var(--pad); }
+
+    .notice {
+      display: flex; gap: 8px; padding: 8px; border-radius: var(--radius);
+    }
+    .notice svg { margin-top: 0; }
+    .notice p { flex: 1; }
+    .notice.warning { background: var(--bg-warning); }
+    .notice.warning svg { color: var(--icon-warning); }
+    .notice.danger { background: var(--bg-danger); }
+    .notice.danger svg { color: var(--icon-danger); }
+    .notice strong { font-weight: 500; }
+
+    .result {
+      display: grid; grid-template-columns: 16px 1fr; column-gap: 8px; row-gap: 2px;
+      padding: 8px; border-radius: var(--radius); background: var(--bg-2);
+      animation: arrive 200ms var(--ease-out);
+    }
+    .result svg { color: var(--icon-success); grid-row: span 2; }
+    .result.over svg { color: var(--icon-warning); }
+    .result .line { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+    .result .file { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .result .size { margin-left: auto; font-weight: 600; flex: none; }
+    .result .note { color: var(--text-2); }
+
+    .progress { display: flex; flex-direction: column; gap: 6px; }
+    .progress .track { height: 4px; border-radius: 2px; background: var(--bg-pressed); overflow: hidden; }
+    .progress .bar {
+      height: 100%; width: 100%; background: var(--bg-brand); border-radius: 2px;
+      transform-origin: left; transform: scaleX(0);
+      transition: transform 240ms var(--ease-out);
+    }
+    .progress .label { color: var(--text-2); }
+
+    .btn-primary {
+      height: 32px; width: 100%; border-radius: var(--radius);
+      background: var(--bg-brand); color: var(--text-onbrand); font-weight: 500;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--bg-brand-hover); }
+    .btn-primary:active:not(:disabled) { background: var(--bg-brand-pressed); }
+    .btn-primary:focus-visible { outline: 2px solid var(--border-selected); outline-offset: 2px; }
+    .btn-primary:disabled { background: var(--bg-disabled); color: var(--text-disabled); }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+    }
   </style>
 </head>
 <body>
-  <div id="scale-row">
-    <label for="scale">Image quality</label>
-    <select id="scale">
-      <option value="1">Low</option>
-      <option value="2" selected>Medium</option>
-      <option value="3">High</option>
-    </select>
-  </div>
-  <div id="counter"></div>
-  <button id="run" disabled>Select a frame to export</button>
-  <div id="status"></div>
+  <main class="panel" id="panel">
+    <div class="scroll" id="scroll"><div id="content">
+    <section class="section" aria-labelledby="pages-title">
+      <header class="section-head">
+        <h2 id="pages-title">Pages</h2>
+        <span class="count num" id="page-count"></span>
+        <span class="spacer"></span>
+        <button class="text-btn" id="reset-order" type="button" hidden>Reset order</button>
+      </header>
+
+      <ol class="page-list" id="page-list" aria-labelledby="pages-title" aria-describedby="reorder-help"></ol>
+      <p class="list-hint" id="list-hint" hidden>Drag to reorder, or press Alt + ↑ / ↓.</p>
+      <p class="sr-only" id="reorder-help">Use Alt plus the up or down arrow keys to move a page.</p>
+
+      <div class="empty" id="empty">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3.5 2.5v11M12.5 2.5v11M2.5 3.5h11M2.5 12.5h11" stroke="currentColor" stroke-linecap="round"/>
+        </svg>
+        <p>
+          <strong>Select frames on the canvas</strong>
+          Each frame, component or instance becomes one page, ordered top to bottom, left to right.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="image-title">
+      <header class="section-head"><h2 id="image-title">Background image</h2></header>
+
+      <div class="field">
+        <span class="label" id="format-label">Format</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="format-label" id="format">
+          <button type="button" role="radio" data-value="jpeg">JPEG</button>
+          <button type="button" role="radio" data-value="png">PNG</button>
+        </div>
+      </div>
+
+      <div class="field" id="quality-field">
+        <label for="quality">Quality</label>
+        <div class="slider">
+          <input type="range" id="quality" min="50" max="100" step="5" />
+          <output for="quality" id="quality-value" class="num"></output>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" id="scale-label">Resolution</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="scale-label" id="scale">
+          <button type="button" role="radio" data-value="1">1×</button>
+          <button type="button" role="radio" data-value="2">2×</button>
+          <button type="button" role="radio" data-value="3">3×</button>
+        </div>
+      </div>
+
+      <p class="hint" id="format-hint"></p>
+    </section>
+
+    <section class="section" aria-labelledby="name-title">
+      <header class="section-head"><h2 id="name-title"><label for="filename">File name</label></h2></header>
+      <div class="input">
+        <input id="filename" type="text" spellcheck="false" autocomplete="off" />
+        <span class="suffix">.pdf</span>
+      </div>
+    </section>
+
+    </div></div>
+
+    <footer class="footer" id="footer">
+      <div class="notice warning" id="raster-warning" role="status" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 2.2 14.3 13H1.7L8 2.2Z" stroke="currentColor" stroke-linejoin="round"/>
+          <path d="M8 6.5v3" stroke="currentColor" stroke-linecap="round"/>
+          <circle cx="8" cy="11.25" r=".75" fill="currentColor"/>
+        </svg>
+        <p id="raster-warning-text"></p>
+      </div>
+
+      <div class="notice danger" id="error" role="alert" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" stroke="currentColor"/>
+          <path d="M8 5v3.5" stroke="currentColor" stroke-linecap="round"/>
+          <circle cx="8" cy="10.75" r=".75" fill="currentColor"/>
+        </svg>
+        <p id="error-text"></p>
+      </div>
+
+      <div class="result" id="result" role="status" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" stroke="currentColor"/>
+          <path d="m5.5 8.2 1.7 1.7 3.3-3.6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="line">
+          <span class="file" id="result-file"></span>
+          <span class="size num" id="result-size"></span>
+        </div>
+        <span class="note" id="result-note"></span>
+      </div>
+
+      <div class="progress" id="progress" hidden>
+        <div class="track" role="progressbar" aria-labelledby="progress-label" id="progress-track"
+             aria-valuemin="0" aria-valuemax="100"><div class="bar" id="progress-bar"></div></div>
+        <span class="label num" id="progress-label"></span>
+      </div>
+
+      <button class="btn-primary" id="run" type="button" disabled>Export</button>
+    </footer>
+  </main>
 </body>
 <!-- UI_SCRIPT -->
 </html>

@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "title": "Design System: Featherweight PDF",
+  "extensions": {
+    "colorMeta": {
+      "bg-brand": { "role": "primary", "displayName": "Figma Blue", "canonical": "var(--figma-color-bg-brand, #0d99ff)", "tonalRamp": ["#022f57", "#044a8a", "#0768cf", "#007be5", "#0d99ff", "#5cb8ff", "#a8d8ff", "#e5f4ff"] },
+      "bg-brand-hover": { "role": "primary", "displayName": "Figma Blue Hover", "canonical": "var(--figma-color-bg-brand-hover, #007be5)" },
+      "bg-brand-pressed": { "role": "primary", "displayName": "Figma Blue Pressed", "canonical": "var(--figma-color-bg-brand-pressed, #0768cf)" },
+      "border-selected": { "role": "primary", "displayName": "Focus Blue", "canonical": "var(--figma-color-border-selected, #0d99ff)" },
+      "bg-selected": { "role": "primary", "displayName": "Selection Wash", "canonical": "var(--figma-color-bg-selected, #e5f4ff)" },
+      "bg": { "role": "neutral", "displayName": "Panel White", "canonical": "var(--figma-color-bg, #ffffff)", "tonalRamp": ["#1e1e1e", "#2c2c2c", "#383838", "#757575", "#b3b3b3", "#d9d9d9", "#e6e6e6", "#ffffff"] },
+      "bg-secondary": { "role": "neutral", "displayName": "Control Gray", "canonical": "var(--figma-color-bg-secondary, #f5f5f5)" },
+      "bg-hover": { "role": "neutral", "displayName": "Hover Gray", "canonical": "var(--figma-color-bg-hover, #f5f5f5)" },
+      "bg-pressed": { "role": "neutral", "displayName": "Pressed Gray", "canonical": "var(--figma-color-bg-pressed, #e6e6e6)" },
+      "bg-disabled": { "role": "neutral", "displayName": "Disabled Gray", "canonical": "var(--figma-color-bg-disabled, #d9d9d9)" },
+      "text": { "role": "neutral", "displayName": "Ink", "canonical": "var(--figma-color-text, #000000e5)" },
+      "text-secondary": { "role": "neutral", "displayName": "Secondary Ink", "canonical": "var(--figma-color-text-secondary, #00000080)" },
+      "text-tertiary": { "role": "neutral", "displayName": "Tertiary Ink", "canonical": "var(--figma-color-text-tertiary, #0000004d)" },
+      "text-onbrand": { "role": "neutral", "displayName": "On-Brand White", "canonical": "var(--figma-color-text-onbrand, #ffffff)" },
+      "text-disabled": { "role": "neutral", "displayName": "Disabled Ink", "canonical": "var(--figma-color-text-disabled, #0000004d)" },
+      "icon": { "role": "neutral", "displayName": "Icon Ink", "canonical": "var(--figma-color-icon, #000000e5)" },
+      "icon-secondary": { "role": "neutral", "displayName": "Secondary Icon", "canonical": "var(--figma-color-icon-secondary, #00000080)" },
+      "icon-tertiary": { "role": "neutral", "displayName": "Tertiary Icon", "canonical": "var(--figma-color-icon-tertiary, #0000004d)" },
+      "border": { "role": "neutral", "displayName": "Hairline", "canonical": "var(--figma-color-border, #e6e6e6)" },
+      "bg-warning": { "role": "tertiary", "displayName": "Warning Wash", "canonical": "var(--figma-color-bg-warning-tertiary, #fff1c2)", "tonalRamp": ["#4d2a00", "#7a4300", "#b86200", "#f7a400", "#ffc21a", "#ffd966", "#ffe8a3", "#fff1c2"] },
+      "icon-warning": { "role": "tertiary", "displayName": "Warning Amber", "canonical": "var(--figma-color-icon-warning, #f7a400)" },
+      "bg-danger": { "role": "tertiary", "displayName": "Danger Wash", "canonical": "var(--figma-color-bg-danger-tertiary, #ffe2e0)", "tonalRamp": ["#4d0f02", "#8a1f07", "#dc3412", "#f24822", "#ff7a5c", "#ffa898", "#ffc7bf", "#ffe2e0"] },
+      "icon-danger": { "role": "tertiary", "displayName": "Danger Red", "canonical": "var(--figma-color-icon-danger, #f24822)" },
+      "icon-success": { "role": "tertiary", "displayName": "Success Green", "canonical": "var(--figma-color-icon-success, #14ae5c)", "tonalRamp": ["#023d1e", "#036633", "#009951", "#14ae5c", "#4cd18a", "#8ae5b3", "#bdf2d4", "#dcf8e5"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Section headings. 600 because the bundled static Inter has no 550." },
+      "body": { "displayName": "Body", "purpose": "All running UI text: rows, labels, hints, notice copy." },
+      "label": { "displayName": "Label", "purpose": "Emphasis inside components: primary button, selected segment, lead lines, result file name. Numbers use tabular figures." }
+    },
+    "shadows": [
+      { "name": "lifted-row", "value": "0 2px 6px rgba(0, 0, 0, 0.14), 0 0 0 1px var(--border)", "purpose": "Only on a page row while it is being dragged." },
+      { "name": "slider-thumb", "value": "0 0 0 1px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.2)", "purpose": "The 12px white range thumb at rest." },
+      { "name": "slider-thumb-focus", "value": "0 0 0 2px var(--border-selected)", "purpose": "Keyboard focus on the range thumb." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "All movement: row settling, result arrival, progress." },
+      { "name": "grip-fade", "value": "120ms", "purpose": "Drag grip opacity on row hover or focus." },
+      { "name": "row-settle", "value": "180ms", "purpose": "Neighbor rows sliding while a row is dragged." },
+      { "name": "result-arrive", "value": "200ms", "purpose": "Result readout fades in and rises 4px." },
+      { "name": "progress", "value": "240ms", "purpose": "Progress bar scaleX steps." },
+      { "name": "reduced-motion", "value": "0ms", "purpose": "prefers-reduced-motion zeroes every transition and animation." }
+    ],
+    "breakpoints": [
+      { "name": "panel-width", "value": "300px" },
+      { "name": "panel-min-height", "value": "160px" },
+      { "name": "panel-max-height", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single full-width action, pinned in the footer; label carries the page count.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Export 3 pages</button>",
+      "css": ".ds-btn-primary { height: 32px; width: 100%; border: 0; border-radius: 5px; background: var(--figma-color-bg-brand, #0d99ff); color: var(--figma-color-text-onbrand, #ffffff); font: 500 11px/16px Inter, system-ui, sans-serif; letter-spacing: 0.005em; cursor: default; } .ds-btn-primary:hover:not(:disabled) { background: var(--figma-color-bg-brand-hover, #007be5); } .ds-btn-primary:active:not(:disabled) { background: var(--figma-color-bg-brand-pressed, #0768cf); } .ds-btn-primary:focus-visible { outline: 2px solid var(--figma-color-border-selected, #0d99ff); outline-offset: 2px; } .ds-btn-primary:disabled { background: var(--figma-color-bg-disabled, #d9d9d9); color: var(--figma-color-text-disabled, #0000004d); }"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Quiet header action such as Reset order.",
+      "html": "<button class=\"ds-btn-text\" type=\"button\">Reset order</button>",
+      "css": ".ds-btn-text { height: 24px; padding: 0 8px; border: 0; border-radius: 5px; background: none; color: var(--figma-color-text-secondary, #00000080); font: 400 11px/16px Inter, system-ui, sans-serif; cursor: default; } .ds-btn-text:hover { background: var(--figma-color-bg-hover, #f5f5f5); color: var(--figma-color-text, #000000e5); } .ds-btn-text:active { background: var(--figma-color-bg-pressed, #e6e6e6); } .ds-btn-text:focus-visible { outline: 2px solid var(--figma-color-border-selected, #0d99ff); outline-offset: -2px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Radio group for format and resolution; one tab stop, arrow keys move.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button type=\"button\" role=\"radio\" aria-checked=\"true\">JPEG</button><button type=\"button\" role=\"radio\" aria-checked=\"false\">PNG</button></div>",
+      "css": ".ds-seg { display: flex; width: 200px; height: 24px; padding: 1px; background: var(--figma-color-bg-secondary, #f5f5f5); border-radius: 5px; font: 400 11px/16px Inter, system-ui, sans-serif; } .ds-seg button { flex: 1; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--figma-color-text-secondary, #00000080); font: inherit; cursor: default; } .ds-seg button:hover { color: var(--figma-color-text, #000000e5); } .ds-seg button[aria-checked=\"true\"] { background: var(--figma-color-bg, #ffffff); color: var(--figma-color-text, #000000e5); font-weight: 500; border-color: var(--figma-color-border, #e6e6e6); } .ds-seg button:focus-visible { outline: 2px solid var(--figma-color-border-selected, #0d99ff); outline-offset: -1px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "File name field with a fixed .pdf suffix.",
+      "html": "<label class=\"ds-input\"><input type=\"text\" placeholder=\"Resume\" /><span class=\"ds-input-suffix\">.pdf</span></label>",
+      "css": ".ds-input { display: flex; align-items: center; width: 268px; height: 24px; padding: 0 8px; background: var(--figma-color-bg-secondary, #f5f5f5); border: 1px solid transparent; border-radius: 5px; font: 400 11px/16px Inter, system-ui, sans-serif; color: var(--figma-color-text, #000000e5); } .ds-input:hover { border-color: var(--figma-color-border, #e6e6e6); } .ds-input:focus-within { border-color: var(--figma-color-border-selected, #0d99ff); background: var(--figma-color-bg, #ffffff); } .ds-input input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: inherit; outline: none; caret-color: var(--figma-color-border-selected, #0d99ff); } .ds-input input::placeholder { color: var(--figma-color-text-tertiary, #0000004d); } .ds-input-suffix { color: var(--figma-color-text-secondary, #00000080); padding-left: 2px; }"
+    },
+    {
+      "name": "Page Row",
+      "kind": "custom",
+      "refersTo": "page-row",
+      "description": "Signature reorderable list row: grip, number, name, dimensions.",
+      "html": "<ol class=\"ds-pages\"><li class=\"ds-page\" tabindex=\"0\"><svg class=\"ds-grip\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><g fill=\"currentColor\"><circle cx=\"6\" cy=\"4.5\" r=\"1\"/><circle cx=\"10\" cy=\"4.5\" r=\"1\"/><circle cx=\"6\" cy=\"8\" r=\"1\"/><circle cx=\"10\" cy=\"8\" r=\"1\"/><circle cx=\"6\" cy=\"11.5\" r=\"1\"/><circle cx=\"10\" cy=\"11.5\" r=\"1\"/></g></svg><span class=\"ds-idx\">1</span><span class=\"ds-name\">Resume, page 1</span><span class=\"ds-dims\">595 × 842</span></li><li class=\"ds-page ds-dragging\" tabindex=\"-1\"><svg class=\"ds-grip\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><g fill=\"currentColor\"><circle cx=\"6\" cy=\"4.5\" r=\"1\"/><circle cx=\"10\" cy=\"4.5\" r=\"1\"/><circle cx=\"6\" cy=\"8\" r=\"1\"/><circle cx=\"10\" cy=\"8\" r=\"1\"/><circle cx=\"6\" cy=\"11.5\" r=\"1\"/><circle cx=\"10\" cy=\"11.5\" r=\"1\"/></g></svg><span class=\"ds-idx\">2</span><span class=\"ds-name\">Cover letter</span><span class=\"ds-dims\">595 × 842</span></li></ol>",
+      "css": ".ds-pages { list-style: none; margin: 0; padding: 0 8px; width: 284px; font: 400 11px/16px Inter, system-ui, sans-serif; color: var(--figma-color-text, #000000e5); font-variant-numeric: tabular-nums; } .ds-page { display: grid; grid-template-columns: 16px 20px 1fr auto; align-items: center; gap: 4px; height: 32px; padding: 0 8px 0 4px; border-radius: 5px; background: var(--figma-color-bg, #ffffff); } .ds-page:hover { background: var(--figma-color-bg-hover, #f5f5f5); } .ds-page:focus-visible { outline: 2px solid var(--figma-color-border-selected, #0d99ff); outline-offset: -2px; } .ds-grip { color: var(--figma-color-icon-tertiary, #0000004d); opacity: 0; transition: opacity 120ms; } .ds-page:hover .ds-grip, .ds-page:focus-visible .ds-grip, .ds-dragging .ds-grip { opacity: 1; } .ds-idx { color: var(--figma-color-text-secondary, #00000080); text-align: right; padding-right: 4px; } .ds-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-dims { color: var(--figma-color-text-secondary, #00000080); } .ds-dragging { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), 0 0 0 1px var(--figma-color-border, #e6e6e6); }"
+    },
+    {
+      "name": "Warning Notice",
+      "kind": "custom",
+      "refersTo": "notice-warning",
+      "description": "Footer notice that some text will be rasterized; danger variant swaps to bg-danger and icon-danger.",
+      "html": "<div class=\"ds-notice\" role=\"status\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M8 2.2 14.3 13H1.7L8 2.2Z\" stroke=\"currentColor\" stroke-linejoin=\"round\"/><path d=\"M8 6.5v3\" stroke=\"currentColor\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"11.25\" r=\".75\" fill=\"currentColor\"/></svg><p><strong>3 text layers in Roboto</strong> will be part of the image, so they can't be selected or searched.</p></div>",
+      "css": ".ds-notice { display: flex; gap: 8px; width: 268px; padding: 8px; border-radius: 5px; background: var(--figma-color-bg-warning-tertiary, #fff1c2); font: 400 11px/16px Inter, system-ui, sans-serif; color: var(--figma-color-text, #000000e5); } .ds-notice svg { flex: none; color: var(--figma-color-icon-warning, #f7a400); } .ds-notice p { flex: 1; margin: 0; } .ds-notice strong { font-weight: 500; }"
+    },
+    {
+      "name": "Result Readout",
+      "kind": "custom",
+      "refersTo": "result",
+      "description": "Final file name and size after export; icon turns warning when over budget.",
+      "html": "<div class=\"ds-result\" role=\"status\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6\" stroke=\"currentColor\"/><path d=\"m5.5 8.2 1.7 1.7 3.3-3.6\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><div class=\"ds-result-line\"><span class=\"ds-result-file\">Resume.pdf</span><span class=\"ds-result-size\">340 KB</span></div><span class=\"ds-result-note\">3 pages. Under 2 MB.</span></div>",
+      "css": ".ds-result { display: grid; grid-template-columns: 16px 1fr; column-gap: 8px; row-gap: 2px; width: 268px; padding: 8px; border-radius: 5px; background: var(--figma-color-bg-secondary, #f5f5f5); font: 400 11px/16px Inter, system-ui, sans-serif; color: var(--figma-color-text, #000000e5); animation: ds-arrive 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-result svg { grid-row: span 2; color: var(--figma-color-icon-success, #14ae5c); } .ds-result-line { display: flex; gap: 6px; align-items: baseline; min-width: 0; } .ds-result-file { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-result-size { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-result-note { color: var(--figma-color-text-secondary, #00000080); } @keyframes ds-arrive { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Borrowed Panel",
+    "overview": "This system is Figma UI3, borrowed whole. Every color is an alias of a Figma theme variable (`--figma-color-*`, injected by `themeColors: true`), so light and dark themes come from Figma itself; the hex values in the frontmatter are Figma's light-theme fallbacks, used only when the panel renders outside Figma. Sizes, radii and control patterns follow UI3: 11/16 Inter, 24px controls, 32px rows, 5px corners, hairline section dividers. The panel should be indistinguishable in kind from Figma's own right sidebar.\n\nDensity is Figma-dense. The panel is a fixed 300px wide and resizes its height to its content between 160px and 640px. Settings scroll inside; the footer (notices, result, progress, primary action) never scrolls away. There are no cards, no hero, no decorative color, and no illustration. Personality lives only in small details: the size readout, the grip that appears on hover, the 200ms arrival of the result.",
+    "keyCharacteristics": [
+      "Every color token aliases a Figma theme variable; nothing is themed by the plugin itself.",
+      "One type size (11px) and line height (16px); hierarchy comes from weight and color, never size.",
+      "Brand blue is reserved for the primary action, progress, selection and focus.",
+      "Flat surfaces separated by 1px hairlines; shadow appears only on a row being dragged.",
+      "Footer pinned; settings scroll."
+    ],
+    "rules": [
+      { "name": "The Borrowed Palette Rule", "body": "Every color is declared as `var(--figma-color-<name>, <light fallback>)`. Never introduce a color Figma does not supply; the one literal is the slider thumb's white, which matches Figma's own slider.", "section": "colors" },
+      { "name": "The Blue Means Act Rule", "body": "Brand blue marks the primary action, progress, selection and focus. It never decorates, labels or fills a section.", "section": "colors" },
+      { "name": "The One Size Rule", "body": "All text is 11px/16px. Hierarchy is weight (400/500/600) and color (text, secondary, tertiary). Never add a larger size.", "section": "typography" },
+      { "name": "The Lift-Only-While-Held Rule", "body": "Surfaces are flat at rest. A shadow appears only on the thing under the pointer while it is being moved.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** declare every color as `var(--figma-color-<name>, <light fallback>)` so Figma's light and dark themes apply untouched.",
+      "**Do** keep all text at 11px/16px and build hierarchy from weight (400/500/600) and secondary or tertiary ink.",
+      "**Do** use 24px controls, 32px rows, 16px horizontal insets and 5px corners.",
+      "**Do** separate sections with 1px `border` hairlines, not boxes or shadows.",
+      "**Do** use `tabular-nums` for every number the user compares: counts, dimensions, quality, file size, progress.",
+      "**Do** draw icons as 16px inline SVG, 1px strokes, in `currentColor`.",
+      "**Do** keep the footer and its primary action visible; let only settings scroll.",
+      "**Do** give multi-option controls and lists a single tab stop with arrow-key movement, and honor `prefers-reduced-motion` by zeroing transitions and animations."
+    ],
+    "donts": [
+      "**Don't** introduce colors, tints or decorative gradients that Figma's theme variables do not provide (the slider's hard-stop fill is a track technique, not decoration).",
+      "**Don't** use brand blue for anything but the primary action, progress, selection and focus.",
+      "**Don't** add cards, a hero, a large or decorative button, or any text size above 11px; the panel must not read as a website in an iframe.",
+      "**Don't** put shadows on resting surfaces; only a dragged row and the slider thumb carry one.",
+      "**Don't** add a second filled primary button to the panel."
+    ]
+  }
+}
