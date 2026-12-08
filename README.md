@@ -1,6 +1,10 @@
-# Featherweight PDF
+<p align="center">
+  <img src="assets/thumbnail.png" alt="Featherweight PDF icon: a feather landing on a squashed PDF file" width="160">
+</p>
 
-**Lightweight PDF export for Figma, with real selectable text.**
+<h1 align="center">Featherweight PDF</h1>
+
+<p align="center"><strong>Lightweight PDF export for Figma, with real selectable text.</strong></p>
 
 🇻🇳 Tiếng Việt | 🇬🇧 [English version below](#english) (bản tiếng Anh ở bên dưới)
 
