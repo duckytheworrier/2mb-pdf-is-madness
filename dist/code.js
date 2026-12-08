@@ -21,7 +21,7 @@
   var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   // src/code.ts
-  figma.showUI(__html__, { width: 320, height: 200 });
+  figma.showUI(__html__, { width: 240, height: 90 });
   function selectedFrameCount() {
     return figma.currentPage.selection.filter(
       (n) => n.type === "FRAME" || n.type === "COMPONENT" || n.type === "INSTANCE"
