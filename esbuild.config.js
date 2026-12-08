@@ -3,11 +3,16 @@ const fs = require("fs");
 const path = require("path");
 const watch = process.argv.includes("--watch");
 
+// Bundled third-party code and fonts; full texts in THIRD_PARTY_NOTICES.md.
+const LICENSE_BANNER = { js: "/*! Bundles pdf-lib (MIT, (c) 2019 Andrew Dillon), @pdf-lib/fontkit (MIT, (c) Devon Govett and Andrew Dillon) and fonts under the SIL OFL 1.1: Inter, Roboto, Open Sans, Montserrat, Be Vietnam Pro, Playfair Display, Lora and Roboto Mono. See THIRD_PARTY_NOTICES.md. */" };
+
 async function build() {
   fs.mkdirSync("dist", { recursive: true });
 
   // sandbox thread (no bundled deps, just Figma globals)
   await esbuild.build({
+    minify: true,
+    keepNames: true,
     entryPoints: ["src/code.ts"],
     bundle: true,
     outfile: "dist/code.js",
@@ -17,12 +22,15 @@ async function build() {
   // ui thread -> single IIFE we inline into ui.html
   // loader: binary turns .woff imports into Uint8Array constants
   await esbuild.build({
+    minify: true,
+    keepNames: true,
     entryPoints: ["src/ui.ts"],
     bundle: true,
     outfile: "dist/ui.bundle.js",
     format: "iife",
     target: "es2017",
     loader: { ".woff": "binary", ".ttf": "binary", ".otf": "binary" },
+    banner: LICENSE_BANNER,
   });
 
   const uiJs = fs.readFileSync("dist/ui.bundle.js", "utf8");
@@ -49,6 +57,7 @@ async function buildWatch() {
     format: "iife",
     target: "es2017",
     loader: { ".woff": "binary", ".ttf": "binary", ".otf": "binary" },
+    banner: LICENSE_BANNER,
     plugins: [
       {
         name: "inline-html",

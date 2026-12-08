@@ -1,12 +1,18 @@
 {
-  "name": "2MB PDF is madness",
+  "name": "Featherweight PDF",
   "id": "truetext-pdf-diy",
   "api": "1.0.0",
   "main": "dist/code.js",
   "ui": "dist/ui.html",
-"editorType": ["figma"],
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
   "networkAccess": {
-    "allowedDomains": ["none"],
-    "reasoning": "Fonts are bundled — no network access required."
+    "allowedDomains": [
+      "https://api.fontsource.org",
+      "https://cdn.jsdelivr.net"
+    ],
+    "reasoning": "Popular fonts are bundled and work offline. When a text layer uses an open-source font that is not bundled, the plugin downloads that font from Fontsource (font metadata from api.fontsource.org, font files from cdn.jsdelivr.net) so the text stays selectable in the PDF. No user data is sent."
   }
 }
